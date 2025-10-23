@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Barisan Aritmatika</title>
+    <!-- Memuat Tailwind CSS untuk styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Menggunakan font Inter yang modern */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Memastikan input angka menampilkan spinner */
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: auto;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md p-8 bg-white rounded-2xl shadow-xl">
+        
+        <h1 class="text-3xl font-bold text-center text-indigo-700 mb-6">
+            Kalkulator Barisan Aritmatika
+        </h1>
+
+        <!-- Input untuk a dan b -->
+        <div class="space-y-4">
+            <div>
+                <label for="a" class="block text-sm font-medium text-gray-800 mb-1">
+                    Suku Pertama (a)
+                </label>
+                <input type="number" id="a" placeholder="Masukkan nilai U1 atau a"
+                       class="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+            </div>
+            
+            <div>
+                <label for="b" class="block text-sm font-medium text-gray-800 mb-1">
+                    Beda (b)
+                </label>
+                <input type="number" id="b" placeholder="Masukkan nilai beda"
+                       class="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+            </div>
+        </div>
+
+        <!-- Output untuk Rumus Un -->
+        <div id="rumus-output" class="mt-6 mb-4 min-h-[180px] p-4 bg-indigo-50 rounded-lg border border-indigo-200 text-left flex flex-col justify-center transition-all duration-300">
+            <!-- Konten rumus akan muncul di sini -->
+            <p class="text-gray-500 text-center">Masukkan nilai 'a' dan 'b' untuk melihat rumus Un.</p>
+        </div>
+
+        <!-- Bagian untuk menghitung nilai Un (awalnya tersembunyi) -->
+        <div id="n-section" class="hidden space-y-4 pt-4 border-t border-gray-200">
+            <div>
+                <label for="n" class="block text-sm font-medium text-gray-800 mb-1">
+                    Cari Suku ke-n
+                </label>
+                <input type="number" id="n" placeholder="Masukkan nilai n"
+                       class="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+            </div>
+
+            <button id="hitung-un" 
+                    class="w-full bg-indigo-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition duration-200 shadow-lg">
+                Hitung Nilai U<sub id="n-sub">n</sub>
+            </button>
+
+            <!-- Output untuk Hasil Nilai Un -->
+            <div id="hasil-un" class="mt-4 text-center min-h-[30px]">
+                <!-- Hasil perhitungan akan muncul di sini -->
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputA = document.getElementById('a');
+            const inputB = document.getElementById('b');
+            const inputN = document.getElementById('n');
+            
+            const rumusOutput = document.getElementById('rumus-output');
+            const hasilOutput = document.getElementById('hasil-un');
+            
+            const nSection = document.getElementById('n-section');
+            const hitungButton = document.getElementById('hitung-un');
+            const nSub = document.getElementById('n-sub');
+
+            // Fungsi untuk memperbarui rumus Un
+            function updateRumus() {
+                const a = parseFloat(inputA.value);
+                const b = parseFloat(inputB.value);
+
+                // Bersihkan hasil sebelumnya jika input berubah
+                hasilOutput.innerHTML = "";
+                inputN.value = "";
+                nSub.textContent = "n";
+
+                if (isNaN(a) || isNaN(b)) {
+                    rumusOutput.innerHTML = '<p class="text-gray-500 text-center">Masukkan nilai \'a\' dan \'b\' untuk melihat rumus Un.</p>';
+                    nSection.classList.add('hidden'); // Sembunyikan bagian input 'n'
+                    return;
+                }
+
+                // Tampilkan bagian input 'n'
+                nSection.classList.remove('hidden');
+
+                // Logika untuk menyederhanakan rumus: Un = bn + (a - b)
+                const konstanta = a - b;
+                let formulaString = "";
+
+                // Bagian 'bn'
+                if (b !== 0) {
+                    if (b === 1) {
+                        formulaString += "n";
+                    } else if (b === -1) {
+                        formulaString += "-n";
+                    } else {
+                        formulaString += `${b}n`;
+                    }
+                }
+
+                // Bagian '(a - b)'
+                if (konstanta > 0) {
+                    formulaString += (b !== 0 ? ` + ${konstanta}` : `${konstanta}`);
+                } else if (konstanta < 0) {
+                    formulaString += ` - ${Math.abs(konstanta)}`;
+                } else if (konstanta === 0 && b === 0) {
+                    formulaString = "0"; // Kasus khusus jika a=0 dan b=0
+                }
+
+                // Tampilkan rumus yang sudah disederhanakan
+                
+                // 1. Rumus Umum
+                let step1 = `Un = a + (n - 1)b`;
+                
+                // 2. Substitusi
+                let step2 = `Un = ${a} + (n - 1)(${b})`;
+
+                // 3. Distribusi
+                let step3 = `Un = ${a} + ${b}n ${b >= 0 ? `- ${b}` : `+ ${Math.abs(b)}`}`;
+
+                // 4. Sederhanakan
+                let step4 = `Un = ${b}n + ${a} ${b >= 0 ? `- ${b}` : `+ ${Math.abs(b)}`}`;
+                
+                // 5. Hasil
+                let step5 = `Un = ${formulaString}`;
+
+                rumusOutput.innerHTML = `
+                    <p class="text-sm font-medium text-indigo-800 mb-2">Langkah-langkah Pencarian Rumus Un:</p>
+                    <p class="text-md text-gray-700 font-mono" style="white-space: pre-wrap;">1. ${step1}</p>
+                    <p class="text-md text-gray-700 font-mono" style="white-space: pre-wrap;">2. ${step2}</p>
+                    <p class="text-md text-gray-700 font-mono" style="white-space: pre-wrap;">3. ${step3}</p>
+                    <p class="text-md text-gray-700 font-mono" style="white-space: pre-wrap;">4. ${step4}</p>
+                    <p class="text-lg font-bold text-indigo-700 mt-2" style="white-space: pre-wrap;">5. ${step5}</p>
+                `;
+            }
+
+            // Fungsi untuk menghitung nilai Un
+            function hitungNilaiUn() {
+                const a = parseFloat(inputA.value);
+                const b = parseFloat(inputB.value);
+                const n = parseFloat(inputN.value);
+
+                if (isNaN(a) || isNaN(b) || isNaN(n)) {
+                    hasilOutput.innerHTML = '<p class="text-red-600 font-medium">Harap masukkan nilai n yang valid.</p>';
+                    nSub.textContent = "n";
+                    return;
+                }
+
+                // Update label tombol
+                nSub.textContent = n;
+
+                // Hitung hasil: Un = a + (n - 1) * b
+                const hasil = a + (n - 1) * b;
+
+                // Tampilkan hasil
+                hasilOutput.innerHTML = `
+                    <p class="text-2xl font-bold text-gray-900">
+                        U<sub>${n}</sub> = <span class="text-indigo-600">${hasil}</span>
+                    </p>
+                `;
+            }
+
+            // Tambahkan event listener untuk input a dan b (live update)
+            inputA.addEventListener('input', updateRumus);
+            inputB.addEventListener('input', updateRumus);
+
+            // Tambahkan event listener untuk tombol "Hitung"
+            hitungButton.addEventListener('click', hitungNilaiUn);
+
+            // Opsional: Izinkan menekan "Enter" di input 'n' untuk menghitung
+            inputN.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    hitungNilaiUn();
+                }
+            });
+
+             // Update label tombol saat 'n' diketik
+             inputN.addEventListener('input', () => {
+                const nVal = inputN.value;
+                if(nVal) {
+                    nSub.textContent = nVal;
+                } else {
+                    nSub.textContent = 'n';
+                }
+             });
+        });
+    </script>
+</body>
+</html>
+
